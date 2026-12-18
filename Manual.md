@@ -23,6 +23,7 @@ This book shows you how. You needn’t know a word of computer language. Ask the
 | 7 | [If something goes wrong](#7-if-something-goes-wrong) |
 | A | [The menus](#appendix-a-the-menus) |
 | B | [Notes for the disk preparer](#appendix-b-notes-for-the-disk-preparer) |
+| B | [Using a Raspberry Pi as a Wi-Fi modem](#using-a-raspberry-pi-as-a-wi-fi-modem) |
 | C | [A bulletin board directory](#appendix-c-a-bulletin-board-directory) |
 | | [Quick reference card](#quick-reference-card) |
 
@@ -48,6 +49,8 @@ This book shows you how. You needn’t know a word of computer language. Ask the
 On a real Macintosh you’ll need a suitable modem cable for the original nine-pin serial socket and a power supply for your modem. Pick **one** of the following arrangements.
 
 ### Connecting a network modem
+
+Have a Raspberry Pi instead of a modem? Turn to [Using a Raspberry Pi as a Wi-Fi modem](#using-a-raspberry-pi-as-a-wi-fi-modem) for the cable and instructions.
 
 ```text
  Macintosh ---- serial cable ---- Wi-Fi modem ))) Internet ---- BBS
@@ -512,6 +515,73 @@ Before handing the disk to another caller, check the following:
 - **Speed and format.** Set the adapter to a speed MacOnline! offers: 300, 1200, 2400, 4800, 9600 or 19200 bits per second. Start with 8-N-1. Match the settings at both ends.
 - **Network.** The adapter supplies name lookup, TCP and Telnet negotiation. MacOnline! does not provide a native TCP/IP stack, SSH or a web browser.
 - **Check the installation.** Try the [attention command](#a-rehearsal-without-a-telephone-call), then follow [Calling an Internet board](#calling-an-internet-board). An `OK` tests the serial link. A greeting from the board tests the whole connection.
+
+---
+
+### Using a Raspberry Pi as a Wi-Fi modem
+
+Suppose you have a Raspberry Pi on your desk and no modem. With a suitable cable, a USB adapter and a little program called [tcpser](https://github.com/go4retro/tcpser), the Pi can take the modem’s place. Macintosh gives the Pi a dialing command. The Pi calls the board over Wi-Fi and passes the letters back and forth. You needn’t change anything on your Macintosh disk.
+
+#### Choose the right cable
+
+For an original Macintosh 128K or 512K, ask for these parts:
+
+- A Wi-Fi-equipped Raspberry Pi running Raspberry Pi OS, with a power supply and a free USB host port.
+- A Linux-compatible **USB-to-RS-232 adapter** with a standard PC serial connector (usually a nine-pin male plug).
+- A **Macintosh 128K/512K to PC serial transfer cable**, wired as a **null modem** for the original Mac’s nine-pin RS-422 port and the PC’s RS-232 port. Ask for one that supports a three-wire connection without hardware handshaking.
+
+**Mind the plugs.** The two nine-pin sockets aren’t wired alike. Don’t use an ordinary PC serial cable, a USB-to-TTL lead or the Pi’s bare GPIO pins. If you already have a Macintosh-to-RS-232 *modem* cable, you’ll need a matching RS-232 null-modem adapter between it and the USB adapter. Use only one crossover. A later Macintosh with a round eight-pin socket needs a cable made for that socket.
+
+With both machines switched off, connect the parts in this order:
+
+```text
+Macintosh Modem port (telephone handset)
+        |
+Mac-to-PC serial transfer cable
+        |
+USB-to-RS-232 adapter
+        |
+Raspberry Pi USB port  )))  Wi-Fi  )))  Internet board
+```
+
+#### Make the Pi answer the telephone
+
+1. Start the Pi. Use the network menu on its desktop to join your Wi-Fi network. Enter the network password **on the Pi**, not in MacOnline! Open a Web page on the Pi to make sure the connection works.
+2. Open **Terminal** on the Pi. To find the adapter, type:
+
+   ```sh
+   ls -l /dev/serial/by-id/
+   ```
+
+   Look at the end of the line for a name such as `ttyUSB0`. In the following example the complete name is `/dev/ttyUSB0`. Substitute your own name if it differs.
+
+3. The first time only, fetch and build the modem program. Give each line a Return. If a line reports an error, stop there before going on.
+
+   ```sh
+   sudo apt update
+   sudo apt install git build-essential
+   git clone https://github.com/go4retro/tcpser.git "$HOME/tcpser"
+   make -C "$HOME/tcpser"
+   ```
+
+4. Each time you want to use the Pi as a modem, start the program in Terminal:
+
+   ```sh
+   "$HOME/tcpser/tcpser" -d /dev/ttyUSB0 -s 2400 -i '&K0' -p 127.0.0.1:6400
+   ```
+
+   The speed is 2400 bits per second. `&K0` requests no flow control. The last setting keeps the incoming listener on the Pi itself. **6400 isn’t the board’s number.** Leave this window open while you use Macintosh. There may be nothing to see until Macintosh speaks.
+
+#### Try a call from Macintosh
+
+1. Start Macintosh and open MacOnline! Choose **File → Settings…**. Click **Modem**, **2400** and **8-N-1**. Leave **XON/XOFF flow control** and **Local echo** unchecked.
+2. Click **OK & Wi-Fi…**, then **Test Modem**. Look for `OK`. Click **Cancel** to return to the terminal. You’ve already arranged the Wi-Fi connection on the Pi, so **don’t click Start Setup** or send `AT+CONFIG`. You can also click **OK** in Settings and type `AT` followed by **Return** instead.
+3. Choose **Connect → Internet BBS…**. Enter the board’s host name, its published Telnet port and `ATDT` for the dial command. Click **Dial**. Look for `CONNECT`, then the board’s greeting. For an illustrated example, see [Calling an Internet board](#calling-an-internet-board).
+4. Sign off at the board and choose **Connect → Hang Up**. To put the modem away, press **Control-C** in the Pi’s Terminal window. Next time, start again at step 4 of the Pi instructions.
+
+**If the Pi says “Permission denied”** when opening the serial port, type `sudo usermod -aG dialout "$USER"` on the Pi, then log out and back in. If the adapter has no entry under `/dev/serial/by-id/`, try `ls /dev/ttyUSB* /dev/ttyACM*` to find its name.
+
+**If Macintosh gets no answer**, check the handset socket, the cable wiring and the speed at both ends. Make sure no other program on the Pi is using the adapter. **If you get `OK` but no greeting**, the serial link works. Check the Pi’s Wi-Fi connection and the board’s address and port. Remember that Telnet carries your typing in plain text. Use a password you don’t use elsewhere.
 
 ---
 
