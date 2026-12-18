@@ -1,4 +1,4 @@
-# MacOnline! • A Macintosh User’s Manual
+# MacOnline! User’s Manual
 
 ## A word before you dial
 
