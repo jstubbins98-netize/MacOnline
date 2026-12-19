@@ -30,12 +30,13 @@ resource 'MENU' (128) {
 };
 
 resource 'MENU' (129) {
-	129, textMenuProc, 0x7FFFFFED, enabled, "File",
+	129, textMenuProc, 0x7FFFFFBD, enabled, "File",
 	{
 		"Settings\0xC9", noIcon, noKey, noMark, plain;
 		"-", noIcon, noKey, noMark, plain;
 		"Start Capture\0xC9", noIcon, noKey, noMark, plain;
 		"Stop Capture", noIcon, noKey, noMark, plain;
+        "Receive File\0xC9", noIcon, "R", noMark, plain;
 		"-", noIcon, noKey, noMark, plain;
 		"Quit", noIcon, "Q", noMark, plain
 	}
@@ -141,9 +142,9 @@ resource 'DITL' (130) {
 	{
 		/* 1 */ {146, 296, 166, 366}, Button { enabled, "OK" },
 		/* 2 */ {12, 16, 138, 366}, StaticText { disabled,
-			"MacOnline! 1.0\0x0D"
+			"MacOnline! 1.1\0x0D"
 			"A BBS terminal for the Macintosh 128K and 512K.\0x0D\0x0D"
-			"VT100/ANSI emulation with IBM PC graphics, Hayes dialing "
+			"VT100/ANSI, Hayes dialing, XMODEM "
 			"and text capture.\0x0D\0x0D"
 			"Command-key combinations send Control codes "
 			"(Command-[ is Esc). Hold Shift as well to use menu shortcuts."
@@ -178,7 +179,7 @@ type 'MOnl' {
 };
 
 resource 'MOnl' (0, "Owner resource") {
-	"MacOnline! 1.0"
+	"MacOnline! 1.1"
 };
 
 resource 'FREF' (128) {
@@ -250,5 +251,20 @@ resource 'DITL' (133) {
         {84, 150, 102, 410}, EditText { enabled, "AT+CONFIG" },
         {114, 16, 152, 414}, StaticText { disabled, "Follow the modem's prompts in the terminal. Do not put your password in the command box." },
         {156, 16, 176, 414}, StaticText { disabled, "Ready to test the serial connection." }
+    }
+};
+
+resource 'DLOG' (134) {
+    {78, 52, 258, 460}, dBoxProc, invisible, noGoAway, 0, 134, "", noAutoCenter
+};
+resource 'DITL' (134) {
+    {
+        {144, 286, 164, 392}, Button { enabled, "Save As..." },
+        {144, 192, 164, 268}, Button { enabled, "Cancel" },
+        {12, 16, 32, 396}, StaticText { disabled, "Receive File - XMODEM or XMODEM-1K" },
+        {44, 16, 62, 226}, StaticText { disabled, "Original size in bytes:" },
+        {44, 236, 62, 390}, EditText { enabled, "" },
+        {74, 16, 112, 394}, StaticText { disabled, "Leave blank to keep the entire last block, including any padding. Choose a new file name." },
+        {114, 16, 134, 394}, StaticText { disabled, "Command-period cancels a transfer." }
     }
 };

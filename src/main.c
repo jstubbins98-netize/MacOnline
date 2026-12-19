@@ -1,5 +1,5 @@
 /*
- * MacOnline! 1.0
+ * MacOnline! 1.1
  * A BBS terminal program for the Macintosh 128K and Macintosh 512K.
  *
  * - 80 x 24 VT100 / ANSI-BBS emulation in 9-point Monaco
@@ -21,6 +21,7 @@
 #include "settings.h"
 #include "serial.h"
 #include "capture.h"
+#include "receive.h"
 #include "wifi.h"
 
 /* ------------------------------------------------------------------------
@@ -29,7 +30,7 @@
 enum { mApple = 128, mFile = 129, mEdit = 130, mConnect = 131 };
 
 enum { iAbout = 1 };
-enum { iSettings = 1, iStartCapture = 3, iStopCapture = 4, iQuit = 6 };
+enum { iSettings = 1, iStartCapture = 3, iStopCapture = 4, iReceive = 5, iQuit = 7 };
 enum { iUndo = 1, iCut = 3, iCopy = 4, iPaste = 5, iClear = 6 };
 enum { iDial = 1, iHangUp = 2, iBreak = 3, iSendEsc = 4,
        iClearScreen = 6, iResetTerm = 7, iInternet = 9 };
@@ -76,6 +77,7 @@ static Boolean gCursorDrawn = false;
 static Rect    gCursorRect;
 static Boolean gCursorPhase = true;
 static unsigned long gBlinkTick = 0;
+static long gReceiveBytes = -1;
 static Boolean gStatusDirty = true;
 
 static void render(void);
@@ -354,6 +356,11 @@ static void draw_status(void)
         pcat(s, capture_name());
     }
 
+    if (gReceiveBytes >= 0) {
+        s[0]=0;
+        pcatc(s, "XMODEM: "); pcatnum(s, gReceiveBytes);
+        pcatc(s, " bytes received   Command-period cancels");
+    }
     MoveTo(gTermRect.left, r.top + 2 + gAscent);
     DrawString(s);
     gStatusDirty = false;
@@ -525,6 +532,7 @@ static void adjust_menus(void)
 
     enable(gFileMenu, iStartCapture, !capture_active());
     enable(gFileMenu, iStopCapture, capture_active());
+    enable(gFileMenu, iReceive, open && !capture_active());
 
     enable(gEditMenu, iUndo, da);
     enable(gEditMenu, iCut, da);
@@ -880,6 +888,70 @@ static void do_hangup(void)
 /* ------------------------------------------------------------------------
    Menu commands
    ------------------------------------------------------------------------ */
+static void receive_progress(long bytes)
+{
+    gReceiveBytes = bytes;
+    gStatusDirty = true;
+    render();
+}
+
+static void do_receive(void)
+{
+    SFReply file;
+    Point where;
+    Str255 text;
+    DialogPtr d;
+    short item, i;
+    long size;
+    OSErr err;
+    const char *problem;
+    if (!serial_is_open() || capture_active()) return;
+    if (gSet.format != kFormat8N1 || gSet.xonxoff) {
+        alert_err("For XMODEM, select 8-N-1 and turn off XON/XOFF in Settings.", 0);
+        return;
+    }
+    d = GetNewDialog(134, nil, (WindowPtr)-1L);
+    if (!d) { SysBeep(10); return; }
+    SelectDialogItemText(d, 5, 0, 32767);
+    show_dialog(d);
+    size = -1;
+    for (;;) {
+        ModalDialog(nil, &item);
+        if (item == 2) break;
+        if (item != 1) continue;
+        GetDialogItemText(item_handle(d, 5), text);
+        if (!text[0]) { size = -1; break; }
+        size = 0;
+        for (i=1; i<=text[0]; ++i) {
+            if (text[i]<'0' || text[i]>'9' || size>99999999L) break;
+            size = size*10 + (text[i]-'0');
+        }
+        if (i>text[0]) break;
+        alert_err("Enter a byte count up to 999999999 or leave it blank.", 0);
+        SetPort((GrafPtr)d);
+    }
+    DisposeDialog(d);
+    SetPort((GrafPtr)gWin);
+    if (item == 2) return;
+    where.h=104; where.v=60;
+    SFPutFile(where, (const unsigned char *)"\pReceive file as:",
+              (const unsigned char *)"\pDownload", nil, &file);
+    if (!file.good) return;
+    SetPort((GrafPtr)gWin);
+    HiliteMenu(0);
+    problem = receive_file(&file, size, receive_progress, &err);
+    if (!problem) {
+        text[0]=0;
+        pcatc(text, "Received "); pcatnum(text, gReceiveBytes);
+        pcatc(text, " bytes: "); pcat(text, file.fName);
+        term_puts(&gTerm, "\r\n"); term_feed(&gTerm, text+1, text[0]);
+        term_puts(&gTerm, "\r\n");
+    }
+    gReceiveBytes = -1;
+    gStatusDirty = true;
+    if (problem) alert_err(problem, err);
+}
+
 static void do_menu(long result)
 {
     short menu = HiWord(result);
@@ -915,6 +987,7 @@ static void do_menu(long result)
             capture_stop();
             gStatusDirty = true;
             break;
+        case iReceive: do_receive(); break;
         case iQuit:
             gQuit = true;
             break;
@@ -1106,8 +1179,9 @@ static void init_toolbox(void)
 
 static void welcome(void)
 {
-    term_puts(&gTerm, "\033[1mMacOnline! 1.0\033[0m  BBS terminal for the Macintosh 128K and 512K\r\n\r\n");
+    term_puts(&gTerm, "\033[1mMacOnline! 1.1\033[0m  BBS terminal for the Macintosh 128K and 512K\r\n\r\n");
     term_puts(&gTerm, "Connect menu: Dial for telephone, Internet BBS for a Wi-Fi modem.\r\n");
+    term_puts(&gTerm, "File menu: Receive File for XMODEM downloads.\r\n");
     term_puts(&gTerm, "Command-key combinations send Control codes\r\n");
     term_puts(&gTerm, "(Command-[ is Esc); hold Shift too for menu shortcuts.\r\n\r\n");
 }

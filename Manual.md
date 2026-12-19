@@ -1,4 +1,4 @@
-# MacOnline! User’s Manual
+# MacOnline! 1.1 • A Macintosh User’s Manual
 
 ## A word before you dial
 
@@ -316,7 +316,24 @@ Prepare a short plain-text note in a word processor. Copy it to the Clipboard. O
 
 MacOnline! sends the Clipboard as though you were typing it. Returns go along with the words. A Return at the end may answer the next question, so inspect your note beforehand. Try one short paragraph first. Don’t use **Copy Screen** on the way to the message editor; it will replace your note.
 
-**Paste to Host** and capture are for text. They don’t send or receive programs, pictures or files by XMODEM.
+**Paste to Host** and capture are for text. To download a file without changing its contents, use **Receive File…** instead.
+
+### Receiving a file by XMODEM
+
+Suppose the club has put a picture on its bulletin board. If you ask the board to print the picture’s file as text, you’ll get a screenful of peculiar letters. Ask it to **download** the file instead. Macintosh and the board will check each piece before going on to the next.
+
+1. Before asking for the file, choose **File → Settings…**. Use **8-N-1** and turn **XON/XOFF** off. Keep the usual speed at both ends. Choose **Stop Capture** if you’ve been taking notes. Have an unlocked disk ready with room for the whole file.
+2. At the board, choose the file and write down its exact size in **bytes**, if listed. Choose **XMODEM**, **XMODEM-CRC** or **XMODEM-1K**. For a direct serial cable, start the other computer’s XMODEM sender instead. The sender should wait for the receiver to begin.
+3. Choose **Receive File…** from **File**, or press **Command-Shift-R** with the original settings. If the command is dimmed, stop capture and check that the port is open.
+4. If you know the exact size, type it without commas. Otherwise leave the box **blank**, not zero. Click **Save As…**. Pick a new name and click **Save** to start receiving. MacOnline! won’t replace an existing document.
+5. Watch the bottom line for the number of bytes written. To stop before the end, press **Command-period**. MacOnline! asks the sender to cancel and attempts to remove the unfinished file. If the disk is no longer available, check for an incomplete copy before trying again.
+6. Wait for the `Received` message with the byte count and name. The terminal is yours again. Check the count before opening the file. Leave the disk in place until the drive stops.
+
+**Why ask for the size?** XMODEM sends complete blocks of 128 or 1,024 bytes, not a file name or an exact length. A 300-byte drawing sent in three 128-byte blocks arrives as 384 bytes. Enter `300` to leave off the last 84 padding bytes. If you don’t know, keep the whole block. Guessing too small can cut off real data. A length that doesn’t fit the number of blocks stops the transfer.
+
+**What gets saved?** MacOnline! writes binary data to one file’s data fork. It doesn’t translate Returns, display the file as text or unpack Macintosh resource forks. For Macintosh programs, request a MacBinary or BinHex package and use a suitable decoder afterward. This command receives one file at a time; it doesn’t send files or use YMODEM or ZMODEM.
+
+**If the count stands still:** MacOnline! asks for CRC checking first and tries the older checksum method if the sender doesn’t begin. It requests another copy of a bad block. If retries run out, check the protocol, speed and cable. With a Wi-Fi modem or serial bridge, the entire connection must pass all eight bits unchanged. A Telnet service that changes bytes may work for reading messages but not for downloading files.
 
 ---
 
@@ -453,6 +470,7 @@ A dim command isn’t available just now. Three dots following a command mean Ma
 | Settings… | | Choose the port and terminal arrangements. |
 | Start Capture… | | Name and begin a text recording. |
 | Stop Capture | | Finish writing and close the document. |
+| Receive File… | Command-Shift-R | [Save one XMODEM download](#receiving-a-file-by-xmodem). |
 | Quit | Command-Shift-Q | Finish capture, close the serial port and return to the Finder. Hang up first. |
 
 ### Edit menu
@@ -647,6 +665,7 @@ Make a copy of this page for each bulletin board. Keep it beside your Macintosh.
 |  WITH THE ORIGINAL KEYBOARD SETTINGS                             |
 |  Telephone dial         Command-Shift-D                          |
 |  Internet BBS           Command-Shift-I                          |
+|  Receive File           Command-Shift-R                          |
 |  Copy Screen            Command-Shift-C                          |
 |  Paste to Host          Command-Shift-V                          |
 |  Hang Up                Command-Shift-H                          |

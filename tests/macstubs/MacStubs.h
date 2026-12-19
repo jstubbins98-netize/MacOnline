@@ -73,6 +73,7 @@ OSErr FSOpen(ConstStr255Param, short, short *); OSErr FSRead(short, long *, void
 OSErr FSWrite(short, long *, const void *); OSErr FSClose(short); OSErr SetEOF(short, long);
 OSErr Create(ConstStr255Param, short, OSType, OSType); OSErr GetVol(StringPtr, short *);
 OSErr FlushVol(ConstStr255Param, short);
+OSErr FSDelete(ConstStr255Param, short);
 void SFPutFile(Point, ConstStr255Param, ConstStr255Param, DlgHookUPP, SFReply *);
 long ZeroScrap(void); long PutScrap(long, ResType, const void *); long GetScrap(Handle, ResType, long *);
 void DILoad(void); void DIUnload(void); short DIBadMount(Point, long);

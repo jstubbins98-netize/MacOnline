@@ -20,6 +20,8 @@ add_library(MacOnlineObjects OBJECT
     src/serial.c
     src/settings.c
     src/capture.c
+    src/xmodem.c
+    src/receive.c
 )
 target_compile_options(MacOnlineObjects PRIVATE -m68000 -Os -ffunction-sections -Wall)
 

@@ -1,4 +1,4 @@
-# MacOnline!
+# MacOnline! 1.1
 
 A BBS terminal program for the original **Macintosh 128K** and **Macintosh 512K**, written in C against the 64K ROM Toolbox described in *Inside Macintosh* I–III.
 
@@ -12,6 +12,7 @@ Plug a Hayes-compatible modem (or a WiFi modem / serial-to-telnet bridge) into t
 - Bold, underline and inverse text. Scroll regions, insert/delete line and character, and save/restore cursor are supported. Colour codes are ignored because the screen is black and white.
 - **Modem or printer port**, 300–19200 bps, 8-N-1 or 7-E-1, optional XON/XOFF flow control. It uses a 2K serial input buffer so it keeps up at 9600 bps.
 - **Hayes dialing**: modem setup string, dial prefix and phone number are remembered. Hang Up sends `+++` and `ATH0`. Send Break is also available.
+- **Receive File…** (Command-Shift-R): XMODEM-CRC, checksum fallback and XMODEM-1K downloads. Use 8-N-1, XON/XOFF off and a binary-safe connection. Stop capture first. Supply the exact byte length to remove padding or leave it blank to keep complete blocks. Command-period cancels. See [the manual](Manual.md#receiving-a-file-by-xmodem).
 - **Capture to file**: incoming text is saved as a plain TEXT file with escape codes removed.
 - **Copy Screen** puts the screen on the Clipboard. **Paste to Host** types the Clipboard to the BBS.
 - Status line showing the port, speed, format, echo and capture state.
@@ -45,7 +46,7 @@ If you turn off **Command key acts as Control key** in Settings, Command-letter 
 
 ## Menus
 
-- **File**: Settings…, Start Capture…, Stop Capture, Quit
+- **File**: Settings…, Start Capture…, Stop Capture, Receive File…, Quit
 - **Edit**: Copy Screen, Paste to Host (and the standard items for desk accessories)
 - **Connect**: Dial…, Hang Up, Send Break, Send Escape, Clear Screen, Reset Terminal, Internet BBS…
 
@@ -80,7 +81,7 @@ to produce the raw image **and** the packaged outputs in `build/`:
 
 The code is plain 68000, uses no Color QuickDraw, `WaitNextEvent`, HFS-only calls, or hierarchical menus, and keeps its memory needs small for the 128K's application heap.
 
-**THINK C / Symantec C:** add the six `.c` files to a project, define `MACONLINE_OLD_NAMES` (this maps the newer routine names to the original ones, such as `GetDItem` and `SetIText`), and build the resources from `MacOnline.r` with Rez or recreate them in ResEdit.
+**THINK C / Symantec C:** add the `.c` files in `src/` to a project, define `MACONLINE_OLD_NAMES` (this maps the newer routine names to the original ones, such as `GetDItem` and `SetIText`), and build the resources from `MacOnline.r` with Rez or recreate them in ResEdit.
 
 ## Running it on a real 128K or 512K
 
@@ -94,7 +95,7 @@ The code is plain 68000, uses no Color QuickDraw, `WaitNextEvent`, HFS-only call
 The emulator core (`src/term.c`) is pure C. Its unit tests run anywhere:
 
 ```sh
-make -C tests          # 39 checks of the VT100/ANSI parser
+make -C tests          # terminal, modem, dialing and XMODEM tests
 make -C tests check    # also type-checks the Toolbox code against stub headers
 ```
 
@@ -107,6 +108,7 @@ make -C tests check    # also type-checks the Toolbox code against stub headers
 | `src/internet.c` | Internet BBS address checks and modem command formatting |
 | `src/serial.c` | Serial Driver: open, configure, buffer, read, write, break |
 | `src/settings.c` | Default settings and the settings file |
+| `src/xmodem.c`, `src/receive.c` | XMODEM receiver, serial handshake and binary disk output |
 | `src/capture.c` | Capture to TEXT file via Standard File |
 | `src/compat.h` | Toolbox includes and old/new routine-name mapping |
 | `MacOnline.r` | Menus, dialogs, alerts, icon, Finder bundle |

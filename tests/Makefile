@@ -11,7 +11,7 @@ CFLAGS ?= -std=c89 -pedantic -Wall -Wextra -O1
 STUBFLAGS = -std=gnu89 -fsyntax-only -Wall -Wextra -Wno-pointer-sign \
             -Wno-multichar -Wno-unused-parameter -Imacstubs
 
-MACSRC = ../src/main.c ../src/serial.c ../src/settings.c ../src/capture.c
+MACSRC = ../src/main.c ../src/serial.c ../src/settings.c ../src/capture.c ../src/receive.c
 
 all: run
 
@@ -24,10 +24,14 @@ test_internet: test_internet.c ../src/internet.c ../src/internet.h
 test_wifi: test_wifi.c ../src/wifi.h
 	$(CC) $(CFLAGS) -o $@ test_wifi.c
 
-run: test_term test_internet test_wifi
+test_receive: test_receive.c ../src/xmodem.c ../src/receive.c ../src/xmodem.h ../src/receive.h
+	$(CC) $(CFLAGS) -std=gnu89 -Wno-unused-parameter -Wno-multichar -Imacstubs -o $@ test_receive.c ../src/xmodem.c ../src/receive.c
+
+run: test_term test_internet test_wifi test_receive
 	./test_term
 	./test_internet
 	./test_wifi
+	./test_receive
 
 # Host GCC does not understand "\p" Pascal string literals, so those
 # warnings are filtered out; anything else fails the check.
@@ -40,6 +44,6 @@ stubs:
 check: run stubs
 
 clean:
-	rm -f test_term test_internet test_wifi
+	rm -f test_term test_internet test_wifi test_receive
 
 .PHONY: all run stubs check clean
