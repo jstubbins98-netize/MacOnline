@@ -22,6 +22,7 @@
 #include "serial.h"
 #include "capture.h"
 #include "receive.h"
+#include "send.h"
 #include "wifi.h"
 
 /* ------------------------------------------------------------------------
@@ -30,7 +31,7 @@
 enum { mApple = 128, mFile = 129, mEdit = 130, mConnect = 131 };
 
 enum { iAbout = 1 };
-enum { iSettings = 1, iStartCapture = 3, iStopCapture = 4, iReceive = 5, iQuit = 7 };
+enum { iSettings = 1, iStartCapture = 3, iStopCapture = 4, iReceive = 5, iSendFile = 6, iQuit = 8 };
 enum { iUndo = 1, iCut = 3, iCopy = 4, iPaste = 5, iClear = 6 };
 enum { iDial = 1, iHangUp = 2, iBreak = 3, iSendEsc = 4,
        iClearScreen = 6, iResetTerm = 7, iInternet = 9 };
@@ -77,7 +78,8 @@ static Boolean gCursorDrawn = false;
 static Rect    gCursorRect;
 static Boolean gCursorPhase = true;
 static unsigned long gBlinkTick = 0;
-static long gReceiveBytes = -1;
+static Boolean gSending;
+static long gTransferBytes = -1;
 static Boolean gStatusDirty = true;
 
 static void render(void);
@@ -356,10 +358,14 @@ static void draw_status(void)
         pcat(s, capture_name());
     }
 
-    if (gReceiveBytes >= 0) {
+    if (gTransferBytes >= 0) {
         s[0]=0;
-        pcatc(s, "XMODEM: "); pcatnum(s, gReceiveBytes);
-        pcatc(s, " bytes received   Command-period cancels");
+        if (gSending && !gTransferBytes) pcatc(s,"Waiting: choose Receive File in companion");
+        else {
+            pcatc(s,"XMODEM: "); pcatnum(s,gTransferBytes);
+            pcatc(s,gSending ? " bytes sent" : " bytes received");
+        }
+        pcatc(s,"   Command-period cancels");
     }
     MoveTo(gTermRect.left, r.top + 2 + gAscent);
     DrawString(s);
@@ -532,6 +538,7 @@ static void adjust_menus(void)
 
     enable(gFileMenu, iStartCapture, !capture_active());
     enable(gFileMenu, iStopCapture, capture_active());
+    enable(gFileMenu, iSendFile, open && !capture_active());
     enable(gFileMenu, iReceive, open && !capture_active());
 
     enable(gEditMenu, iUndo, da);
@@ -888,11 +895,36 @@ static void do_hangup(void)
 /* ------------------------------------------------------------------------
    Menu commands
    ------------------------------------------------------------------------ */
-static void receive_progress(long bytes)
+static void transfer_progress(long bytes)
 {
-    gReceiveBytes = bytes;
+    gTransferBytes = bytes;
     gStatusDirty = true;
     render();
+}
+
+static void do_send(void)
+{
+    SFReply file;
+    Point where;
+    OSErr err;
+    const char *problem;
+    if (!serial_is_open() || capture_active()) return;
+    if (gSet.format != kFormat8N1 || gSet.xonxoff) {
+        alert_err("For XMODEM, select 8-N-1 and turn off XON/XOFF in Settings.",0);
+        return;
+    }
+    where.h=92; where.v=55;
+    SFGetFile(where,(const unsigned char *)"\pSend to companion:",nil,-1,nil,nil,&file);
+    SetPort((GrafPtr)gWin);
+    HiliteMenu(0);
+    if (!file.good) return;
+    gSending=true;
+    problem=send_file(&file,transfer_progress,&err);
+    gSending=false;
+    gTransferBytes=-1;
+    gStatusDirty=true;
+    if (problem) alert_err(problem,err);
+    else term_puts(&gTerm,"\r\nFile sent. The companion confirmed the save.\r\n");
 }
 
 static void do_receive(void)
@@ -939,15 +971,15 @@ static void do_receive(void)
     if (!file.good) return;
     SetPort((GrafPtr)gWin);
     HiliteMenu(0);
-    problem = receive_file(&file, size, receive_progress, &err);
+    problem = receive_file(&file, size, transfer_progress, &err);
     if (!problem) {
         text[0]=0;
-        pcatc(text, "Received "); pcatnum(text, gReceiveBytes);
+        pcatc(text, "Received "); pcatnum(text, gTransferBytes);
         pcatc(text, " bytes: "); pcat(text, file.fName);
         term_puts(&gTerm, "\r\n"); term_feed(&gTerm, text+1, text[0]);
         term_puts(&gTerm, "\r\n");
     }
-    gReceiveBytes = -1;
+    gTransferBytes = -1;
     gStatusDirty = true;
     if (problem) alert_err(problem, err);
 }
@@ -987,6 +1019,7 @@ static void do_menu(long result)
             capture_stop();
             gStatusDirty = true;
             break;
+        case iSendFile: do_send(); break;
         case iReceive: do_receive(); break;
         case iQuit:
             gQuit = true;
@@ -1181,7 +1214,7 @@ static void welcome(void)
 {
     term_puts(&gTerm, "\033[1mMacOnline! 1.1\033[0m  BBS terminal for the Macintosh 128K and 512K\r\n\r\n");
     term_puts(&gTerm, "Connect menu: Dial for telephone, Internet BBS for a Wi-Fi modem.\r\n");
-    term_puts(&gTerm, "File menu: Receive File for XMODEM downloads.\r\n");
+    term_puts(&gTerm, "File menu: Send File to the companion, or Receive File by XMODEM.\r\n");
     term_puts(&gTerm, "Command-key combinations send Control codes\r\n");
     term_puts(&gTerm, "(Command-[ is Esc); hold Shift too for menu shortcuts.\r\n\r\n");
 }

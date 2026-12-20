@@ -77,4 +77,13 @@ OSErr FSDelete(ConstStr255Param, short);
 void SFPutFile(Point, ConstStr255Param, ConstStr255Param, DlgHookUPP, SFReply *);
 long ZeroScrap(void); long PutScrap(long, ResType, const void *); long GetScrap(Handle, ResType, long *);
 void DILoad(void); void DIUnload(void); short DIBadMount(Point, long);
+void SFGetFile(Point,ConstStr255Param,void *,short,void *,DlgHookUPP,SFReply *);
+typedef struct { OSType fdType,fdCreator; unsigned short fdFlags; } FInfo;
+typedef struct { StringPtr ioNamePtr; short ioVRefNum; FInfo ioFlFndrInfo; long ioFlLgLen,ioFlRLgLen; unsigned long ioFlCrDat,ioFlMdDat; } FileParam;
+typedef struct { StringPtr ioNamePtr; short ioVRefNum,ioPermssn,ioRefNum; } IOParam;
+typedef union { IOParam ioParam; FileParam fileParam; } ParamBlockRec;
+enum { fsRdPerm=1 };
+OSErr PBOpenSync(ParamBlockRec *);
+OSErr PBOpenRFSync(ParamBlockRec *);
+OSErr PBGetFInfoSync(ParamBlockRec *);
 #endif

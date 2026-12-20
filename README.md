@@ -12,6 +12,7 @@ Plug a Hayes-compatible modem (or a WiFi modem / serial-to-telnet bridge) into t
 - Bold, underline and inverse text. Scroll regions, insert/delete line and character, and save/restore cursor are supported. Colour codes are ignored because the screen is black and white.
 - **Modem or printer port**, 300–19200 bps, 8-N-1 or 7-E-1, optional XON/XOFF flow control. It uses a 2K serial input buffer so it keeps up at 9600 bps.
 - **Hayes dialing**: modem setup string, dial prefix and phone number are remembered. Hang Up sends `+++` and `ATH0`. Send Break is also available.
+- **Send File…** (Command-Shift-S): stream both forks in a MacBinary II archive over XMODEM-CRC. Stop capture and the companion bridge, choose the Macintosh file, then use the companion’s Receive file tab. See [sending instructions](Manual.md#sending-a-file-to-a-modern-computer).
 - **Receive File…** (Command-Shift-R): XMODEM-CRC, checksum fallback and XMODEM-1K downloads. Use 8-N-1, XON/XOFF off and a binary-safe connection. Stop capture first. Supply the exact byte length to remove padding or leave it blank to keep complete blocks. Command-period cancels. See [the manual](Manual.md#receiving-a-file-by-xmodem).
 - **Capture to file**: incoming text is saved as a plain TEXT file with escape codes removed.
 - **Copy Screen** puts the screen on the Clipboard. **Paste to Host** types the Clipboard to the BBS.
@@ -46,7 +47,7 @@ If you turn off **Command key acts as Control key** in Settings, Command-letter 
 
 ## Menus
 
-- **File**: Settings…, Start Capture…, Stop Capture, Receive File…, Quit
+- **File**: Settings…, Start Capture…, Stop Capture, Receive File…, Send File…, Quit
 - **Edit**: Copy Screen, Paste to Host (and the standard items for desk accessories)
 - **Connect**: Dial…, Hang Up, Send Break, Send Escape, Clear Screen, Reset Terminal, Internet BBS…
 
@@ -109,6 +110,7 @@ make -C tests check    # also type-checks the Toolbox code against stub headers
 | `src/serial.c` | Serial Driver: open, configure, buffer, read, write, break |
 | `src/settings.c` | Default settings and the settings file |
 | `src/xmodem.c`, `src/receive.c` | XMODEM receiver, serial handshake and binary disk output |
+| `src/send.c` | MacBinary II wrapper and XMODEM-CRC sender |
 | `src/capture.c` | Capture to TEXT file via Standard File |
 | `src/compat.h` | Toolbox includes and old/new routine-name mapping |
 | `MacOnline.r` | Menus, dialogs, alerts, icon, Finder bundle |

@@ -318,6 +318,20 @@ MacOnline! sends the Clipboard as though you were typing it. Returns go along wi
 
 **Paste to Host** and capture are for text. To download a file without changing its contents, use **Receive File…** instead.
 
+### Sending a file to a modern computer
+
+Suppose you’ve saved the club minutes with **Start Capture**. You’d like to read them on another computer. Leave the disk in Macintosh and use the serial cable you already have.
+
+1. Finish the call. Sign off, hang up and choose **Stop Capture**. Stop the modem bridge in MacOnline! Companion. Keep the two computers connected directly by serial cable.
+2. Choose **File → Settings…**. Use **8-N-1**, with **XON/XOFF** unchecked. Match the companion’s speed. Save and close your document before sending it.
+3. Choose **Send File…** from **File**, or press **Command-Shift-S** with the original keyboard settings. Select your file and click **Open**. The bottom line tells you when Macintosh is waiting. You have about 90 seconds to start the receiver.
+4. On the modern computer, open **Receive file**. For the minutes, choose **Plain text (UTF-8)**. Click **Receive as…** and give the copy a new name such as `Club Minutes.txt`. In the companion’s terminal menu, choose **8** instead.
+5. Watch the count at the foot of the screen. Keep the disk in the drive. Wait for the companion to confirm that it saved your copy. Your original stays on the Macintosh. To cancel, press **Command-period** or click **Cancel transfer** on the other computer.
+
+**Which kind of copy?** A Macintosh file can have two parts, called *forks*. The data fork may hold the words you typed. The resource fork may hold menus, pictures, or even an entire program. Choose **MacBinary archive** to keep both parts. Choose **Original data fork** only if you want the data unchanged without the resources. **Plain text** converts Macintosh letters and Returns for a modern editor; it won’t turn a formatted word-processing document into plain text.
+
+Macintosh wraps the file in MacBinary II and sends it in checked 128-byte blocks. The receiver reads the lengths from the wrapper. The number sent includes the wrapper and padding, so it may be larger than the document. You needn’t enter a byte count. If you don’t get confirmation, check the copy on the other computer before starting again.
+
 ### Receiving a file by XMODEM
 
 Suppose the club has put a picture on its bulletin board. If you ask the board to print the picture’s file as text, you’ll get a screenful of peculiar letters. Ask it to **download** the file instead. Macintosh and the board will check each piece before going on to the next.
@@ -331,7 +345,7 @@ Suppose the club has put a picture on its bulletin board. If you ask the board t
 
 **Why ask for the size?** XMODEM sends complete blocks of 128 or 1,024 bytes, not a file name or an exact length. A 300-byte drawing sent in three 128-byte blocks arrives as 384 bytes. Enter `300` to leave off the last 84 padding bytes. If you don’t know, keep the whole block. Guessing too small can cut off real data. A length that doesn’t fit the number of blocks stops the transfer.
 
-**What gets saved?** MacOnline! writes binary data to one file’s data fork. It doesn’t translate Returns, display the file as text or unpack Macintosh resource forks. For Macintosh programs, request a MacBinary or BinHex package and use a suitable decoder afterward. This command receives one file at a time; it doesn’t send files or use YMODEM or ZMODEM.
+**What gets saved?** MacOnline! writes binary data to one file’s data fork. It doesn’t translate Returns, display the file as text or unpack Macintosh resource forks. For Macintosh programs, request a MacBinary or BinHex package and use a suitable decoder afterward. Receive File handles one file at a time. For the return journey, use **Send File…**.
 
 **If the count stands still:** MacOnline! asks for CRC checking first and tries the older checksum method if the sender doesn’t begin. It requests another copy of a bad block. If retries run out, check the protocol, speed and cable. With a Wi-Fi modem or serial bridge, the entire connection must pass all eight bits unchanged. A Telnet service that changes bytes may work for reading messages but not for downloading files.
 
@@ -471,6 +485,7 @@ A dim command isn’t available just now. Three dots following a command mean Ma
 | Start Capture… | | Name and begin a text recording. |
 | Stop Capture | | Finish writing and close the document. |
 | Receive File… | Command-Shift-R | [Save one XMODEM download](#receiving-a-file-by-xmodem). |
+| Send File… | Command-Shift-S | [Send a file to the companion](#sending-a-file-to-a-modern-computer). |
 | Quit | Command-Shift-Q | Finish capture, close the serial port and return to the Finder. Hang up first. |
 
 ### Edit menu
@@ -666,6 +681,7 @@ Make a copy of this page for each bulletin board. Keep it beside your Macintosh.
 |  Telephone dial         Command-Shift-D                          |
 |  Internet BBS           Command-Shift-I                          |
 |  Receive File           Command-Shift-R                          |
+|  Send File              Command-Shift-S                          |
 |  Copy Screen            Command-Shift-C                          |
 |  Paste to Host          Command-Shift-V                          |
 |  Hang Up                Command-Shift-H                          |

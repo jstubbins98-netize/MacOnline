@@ -30,13 +30,14 @@ resource 'MENU' (128) {
 };
 
 resource 'MENU' (129) {
-	129, textMenuProc, 0x7FFFFFBD, enabled, "File",
+	129, textMenuProc, 0x7FFFFF7D, enabled, "File",
 	{
 		"Settings\0xC9", noIcon, noKey, noMark, plain;
 		"-", noIcon, noKey, noMark, plain;
 		"Start Capture\0xC9", noIcon, noKey, noMark, plain;
 		"Stop Capture", noIcon, noKey, noMark, plain;
         "Receive File\0xC9", noIcon, "R", noMark, plain;
+        "Send File\0xC9", noIcon, "S", noMark, plain;
 		"-", noIcon, noKey, noMark, plain;
 		"Quit", noIcon, "Q", noMark, plain
 	}

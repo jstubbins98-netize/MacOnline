@@ -11,7 +11,7 @@ CFLAGS ?= -std=c89 -pedantic -Wall -Wextra -O1
 STUBFLAGS = -std=gnu89 -fsyntax-only -Wall -Wextra -Wno-pointer-sign \
             -Wno-multichar -Wno-unused-parameter -Imacstubs
 
-MACSRC = ../src/main.c ../src/serial.c ../src/settings.c ../src/capture.c ../src/receive.c
+MACSRC = ../src/main.c ../src/serial.c ../src/settings.c ../src/capture.c ../src/receive.c ../src/send.c
 
 all: run
 
