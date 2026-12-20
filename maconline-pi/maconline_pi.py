@@ -97,7 +97,18 @@ def interrupt(signum, frame):
     raise KeyboardInterrupt
 
 
-def main():
+def tk_help():
+    version = f'{sys.version_info.major}.{sys.version_info.minor}'
+    message = f'Python {version} cannot load Tk ({sys.executable}).'
+    if sys.platform == 'darwin':
+        message += (f'\nFor Homebrew Python, try: brew install python-tk@{version}'
+                    '\nIf unavailable, use Python 3.13 with matching Tk in a new environment (see README.md).')
+    else:
+        message += '\nInstall Tk support for this Python interpreter.'
+    return message + f'\nTest: "{sys.executable}" -m tkinter\nTerminal mode: "{sys.executable}" maconline_pi.py --cli'
+
+
+def main(default_gui=False):
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument('--install', action='store_true', help='ensure tcpser is available and exit')
@@ -120,13 +131,13 @@ def main():
         return 0 if binary else 1
     if hasattr(os, 'geteuid') and os.geteuid() == 0:
         raise RuntimeError('Please run as a regular account, without sudo.')
-    desktop = sys.platform in ('darwin','win32') or os.environ.get('DISPLAY')
+    desktop = default_gui or sys.platform in ('darwin','win32') or os.environ.get('DISPLAY')
     if args.gui or (not any(vars(args).values()) and desktop):
         try:
             import tkinter as tk
-            from desktop import launch
         except ImportError:
-            sys.exit('Tk is missing. Install Python with Tk support or run with --cli.')
+            sys.exit(tk_help())
+        from desktop import launch
         try:
             launch()
         except tk.TclError as exc:

@@ -26,6 +26,21 @@ python3 -m pip install -r requirements.txt
 python3 maconline_pi.py --gui
 ```
 
+**Homebrew and missing `_tkinter`:** Tk support must match the Python interpreter that created your environment. It is not a pip dependency. For Homebrew Python 3.15, try `brew install python-tk@3.15` if available, then test with `.venv/bin/python -m tkinter`. Close the test window and run `.venv/bin/python maconline_pi.py --gui`.
+
+If the formula is unavailable or the test fails, create a separate environment alongside your existing one from the companion folder:
+
+```sh
+brew install python@3.13 python-tk@3.13
+"$(brew --prefix python@3.13)/bin/python3.13" -m venv .venv-tk
+.venv-tk/bin/python -m pip install -r requirements.txt
+.venv-tk/bin/python -m tkinter
+# Close the test window, then launch the companion:
+.venv-tk/bin/python maconline_pi.py --gui
+```
+
+In an IDE, select `.venv-tk/bin/python` as the project interpreter. You can run `desktop.py` directly with this interpreter. Terminal mode (`maconline_pi.py --cli`) does not require Tk.
+
 Use the outgoing serial device, usually `/dev/cu.usbserial-…` or `/dev/cu.usbmodem…`. If tcpser is missing, install Apple’s command line tools with `xcode-select --install` before starting the bridge. The companion also recognizes tcpser in `/opt/homebrew/bin` and `/usr/local/bin`. The bridge runs locally on the modern Mac; connect it to the **classic** Macintosh by serial cable.
 
 ### Raspberry Pi OS and Debian Linux

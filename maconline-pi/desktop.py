@@ -1,4 +1,8 @@
 """Tk front end. Only the Tk thread reads or updates widgets."""
+if __name__ == '__main__':
+    from maconline_pi import main
+    raise SystemExit(main(default_gui=True))
+
 import queue
 from pathlib import Path
 from threading import Event, Thread
